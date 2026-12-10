@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowUpRight, ExternalLink } from 'lucide-react';
 import { FaGithub } from 'react-icons/fa';
 import { projects } from '../projectsData';
 import { trackProjectLiveDemoClick, trackProjectClick } from '../utils/analytics';
+import { personSchema } from '../utils/seoSchemas';
 
 // Helper function to check if a link is internal (starts with /)
 const isInternalLink = (url) => url && url.startsWith('/');
@@ -128,15 +129,8 @@ const ProjectDetails = () => {
                         "description": project.detailDescription || project.description,
                         "url": project.liveUrl || canonicalUrl,
                         "image": `https://hemantpandey.in${project.image}`,
-                        "author": {
-                          "@type": "Person",
-                          "@id": "https://hemantpandey.in/#person",
-                          "name": "Hemant Pandey"
-                        },
-                        "creator": {
-                          "@type": "Person",
-                          "@id": "https://hemantpandey.in/#person"
-                        },
+                        "author": personSchema,
+                        "creator": personSchema,
                         "keywords": project.techStack.join(', ')
                       }
                     ]

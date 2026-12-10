@@ -186,17 +186,43 @@ async function prerender() {
         { timeout: 15000 }
       );
 
-      // Deduplicate fallback head tags from index.html when react-helmet-async injects route-specific ones
+      // Deduplicate all route-managed <head> tags so each prerendered HTML has strictly one of each
       await page.evaluate(() => {
         const titles = Array.from(document.querySelectorAll('head title'));
         if (titles.length > 1) {
           titles.slice(1).forEach((el) => el.remove());
         }
-        for (const name of ['description', 'robots']) {
-          const metas = Array.from(document.querySelectorAll(`head meta[name="${name}"]`));
-          if (metas.length > 1) {
-            metas.slice(1).forEach((el) => el.remove());
+
+        const canonicals = Array.from(document.querySelectorAll('head link[rel="canonical"]'));
+        if (canonicals.length > 1) {
+          canonicals.slice(1).forEach((el) => el.remove());
+        }
+
+        const seenNames = new Set();
+        document.querySelectorAll('head meta[name]').forEach((el) => {
+          const key = el.getAttribute('name')?.toLowerCase();
+          if (!key) return;
+          if (seenNames.has(key)) {
+            el.remove();
+          } else {
+            seenNames.add(key);
           }
+        });
+
+        const seenProps = new Set();
+        document.querySelectorAll('head meta[property]').forEach((el) => {
+          const key = el.getAttribute('property')?.toLowerCase();
+          if (!key) return;
+          if (seenProps.has(key)) {
+            el.remove();
+          } else {
+            seenProps.add(key);
+          }
+        });
+
+        const jsonLdScripts = Array.from(document.querySelectorAll('head script[type="application/ld+json"]'));
+        if (jsonLdScripts.length > 1) {
+          jsonLdScripts.slice(1).forEach((el) => el.remove());
         }
       });
 

@@ -3,6 +3,7 @@ import { AnimatePresence } from 'framer-motion';
 import { BrowserRouter as Router, Routes, Route, useLocation, useParams, Navigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { projects } from './projectsData';
+import { personSchema, SITE_URL } from './utils/seoSchemas';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Education from "./components/Education";
@@ -97,53 +98,22 @@ function Home() {
 
         {/* Structured Data JSON-LD */}
         <script type="application/ld+json">
-          {`
-            {
-              "@context": "https://schema.org",
-              "@graph": [
-                {
-                  "@type": "WebSite",
-                  "@id": "https://hemantpandey.in/#website",
-                  "url": "https://hemantpandey.in/",
-                  "name": "Hemant Pandey",
-                  "description": "Official portfolio and professional website of Hemant Pandey, Full Stack Developer.",
-                  "publisher": {
-                    "@id": "https://hemantpandey.in/#person"
-                  }
-                },
-                {
-                  "@type": "Person",
-                  "@id": "https://hemantpandey.in/#person",
-                  "name": "Hemant Pandey",
-                  "url": "https://hemantpandey.in/",
-                  "image": "https://hemantpandey.in/project/portfolio-hemantpandey.png",
-                  "jobTitle": "Full Stack Developer",
-                  "description": "Hemant Pandey is a Full Stack Developer specializing in React, Next.js, Node.js, and the MERN stack. He builds modern web applications, mobile apps, and production-ready digital products.",
-                  "knowsAbout": [
-                    "Full Stack Development",
-                    "React.js",
-                    "Next.js",
-                    "Node.js",
-                    "JavaScript",
-                    "MongoDB",
-                    "Web Development",
-                    "Software Development",
-                    "Mobile Application Development",
-                    "MERN Stack"
-                  ],
-                  "alumniOf": {
-                    "@type": "EducationalOrganization",
-                    "name": "J.C. Bose University of Science and Technology, YMCA"
-                  },
-                  "sameAs": [
-                    "https://github.com/TheHemantPandey",
-                    "https://www.linkedin.com/in/hemant-pandey-ase/",
-                    "https://x.com/TheHemantPandey"
-                  ]
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "WebSite",
+                "@id": `${SITE_URL}/#website`,
+                "url": `${SITE_URL}/`,
+                "name": "Hemant Pandey",
+                "description": "Official portfolio and professional website of Hemant Pandey, Full Stack Developer.",
+                "publisher": {
+                  "@id": `${SITE_URL}/#person`
                 }
-              ]
-            }
-          `}
+              },
+              personSchema
+            ]
+          })}
         </script>
       </Helmet>
 

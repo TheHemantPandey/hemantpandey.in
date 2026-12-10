@@ -7,7 +7,12 @@ import Footer from './Footer';
 import { certificates, education, personalInfo } from '../personalData';
 import { projects } from '../projectsData';
 import { trackResumeClick, trackSocialClick, trackProjectClick } from '../utils/analytics';
+import { personSchema } from '../utils/seoSchemas';
 import toast from 'react-hot-toast';
+
+const isPrerender =
+  typeof navigator !== 'undefined' &&
+  (navigator.webdriver || /bot|crawler|spider|headless|prerender|googlebot/i.test(navigator.userAgent));
 
 const proofMetrics = [
   {
@@ -92,7 +97,7 @@ const Profile = () => {
 
   return (
     <Motion.div
-      initial="hidden"
+      initial={isPrerender ? "visible" : "hidden"}
       animate="visible"
       variants={pageTransition}
       className="bg-[var(--bg-primary)] min-h-screen text-[var(--text-primary)] selection:bg-[var(--text-primary)]/10 relative overflow-hidden"
@@ -286,36 +291,32 @@ const Profile = () => {
 
         {/* Structured Data JSON-LD */}
         <script type="application/ld+json">
-          {`
-            {
-              "@context": "https://schema.org",
-              "@type": "ProfilePage",
-              "@id": "https://hemantpandey.in/profile#profilepage",
-              "url": "https://hemantpandey.in/profile",
-              "name": "Hemant Pandey — Profile, Education & Certifications",
-              "description": "Professional profile page of Hemant Pandey, Full Stack Developer. Includes education, certifications, and technical highlights.",
-              "mainEntity": {
-                "@id": "https://hemantpandey.in/#person"
-              },
-              "breadcrumb": {
-                "@type": "BreadcrumbList",
-                "itemListElement": [
-                  {
-                    "@type": "ListItem",
-                    "position": 1,
-                    "name": "Home",
-                    "item": "https://hemantpandey.in/"
-                  },
-                  {
-                    "@type": "ListItem",
-                    "position": 2,
-                    "name": "Profile",
-                    "item": "https://hemantpandey.in/profile"
-                  }
-                ]
-              }
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "ProfilePage",
+            "@id": "https://hemantpandey.in/profile#profilepage",
+            "url": "https://hemantpandey.in/profile",
+            "name": "Hemant Pandey — Profile, Education & Certifications",
+            "description": "Professional profile page of Hemant Pandey, Full Stack Developer. Includes education, certifications, and technical highlights.",
+            "mainEntity": personSchema,
+            "breadcrumb": {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Home",
+                  "item": "https://hemantpandey.in/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Profile",
+                  "item": "https://hemantpandey.in/profile"
+                }
+              ]
             }
-          `}
+          })}
         </script>
       </Helmet>
 
@@ -352,7 +353,7 @@ const Profile = () => {
                 {heroLines.map((line, idx) => (
                   <span key={idx} className="block overflow-hidden">
                     <Motion.span
-                      initial={{ opacity: 0, y: 20 }}
+                      initial={isPrerender ? false : { opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{
                         duration: 0.7,
@@ -421,13 +422,14 @@ const Profile = () => {
           <div className="grid gap-24 pt-20">
             <Motion.section
               variants={sectionVariants}
-              initial="hidden"
+              initial={isPrerender ? false : "hidden"}
+              animate={isPrerender ? "visible" : undefined}
               whileInView="visible"
               viewport={{ once: true, margin: "-100px" }}
               className="flex flex-col gap-10"
             >
               <Motion.div 
-                initial={{ opacity: 0, x: -15 }}
+                initial={isPrerender ? false : { opacity: 0, x: -15 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, ease: "easeOut" }}
@@ -438,7 +440,7 @@ const Profile = () => {
                   Education
                 </div>
                 <Motion.div 
-                  initial={{ width: 0 }}
+                  initial={isPrerender ? false : { width: 0 }}
                   whileInView={{ width: "100%" }}
                   viewport={{ once: true }}
                   transition={{ delay: 0.3, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -463,13 +465,14 @@ const Profile = () => {
 
             <Motion.section
               variants={sectionVariants}
-              initial="hidden"
+              initial={isPrerender ? false : "hidden"}
+              animate={isPrerender ? "visible" : undefined}
               whileInView="visible"
               viewport={{ once: true, margin: "-100px" }}
               className="flex flex-col gap-10"
             >
               <Motion.div 
-                initial={{ opacity: 0, x: -15 }}
+                initial={isPrerender ? false : { opacity: 0, x: -15 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, ease: "easeOut" }}
@@ -480,7 +483,7 @@ const Profile = () => {
                   Certifications
                 </div>
                 <Motion.div 
-                  initial={{ width: 0 }}
+                  initial={isPrerender ? false : { width: 0 }}
                   whileInView={{ width: "100%" }}
                   viewport={{ once: true }}
                   transition={{ delay: 0.3, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -498,15 +501,21 @@ const Profile = () => {
                     <h2 className="mt-4 text-2xl font-display font-bold text-[var(--text-primary)]">{certificate.name}</h2>
                     <p className="mt-4 text-base font-light text-[var(--text-secondary)]">{certificate.issuer}</p>
 
-                    <a
-                      href={certificate.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group mt-6 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] certificate-button-animated profile-button-enhanced"
-                    >
-                      View Certificate
-                      <ArrowUpRight size={14} className="profile-accent-icon profile-button-arrow" />
-                    </a>
+                    {certificate.link && certificate.link !== '/unavailable' ? (
+                      <a
+                        href={certificate.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group mt-6 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] certificate-button-animated profile-button-enhanced"
+                      >
+                        View Certificate
+                        <ArrowUpRight size={14} className="profile-accent-icon profile-button-arrow" />
+                      </a>
+                    ) : (
+                      <span className="mt-6 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] border border-emerald-500/25 bg-emerald-500/10 text-emerald-300">
+                        Verified Credential
+                      </span>
+                    )}
                   </Motion.div>
                 ))}
               </div>
@@ -515,7 +524,8 @@ const Profile = () => {
             {/* HIGH-IMPACT PROOF METRICS STRIP */}
             <Motion.section
               variants={sectionVariants}
-              initial="hidden"
+              initial={isPrerender ? false : "hidden"}
+              animate={isPrerender ? "visible" : undefined}
               whileInView="visible"
               viewport={{ once: true, margin: "-100px" }}
               className="relative flex flex-col gap-10"
@@ -524,7 +534,7 @@ const Profile = () => {
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[320px] bg-gradient-to-r from-indigo-500/10 via-sky-500/10 to-indigo-500/10 blur-[140px] rounded-full pointer-events-none -z-10" />
 
               <Motion.div 
-                initial={{ opacity: 0, x: -15 }}
+                initial={isPrerender ? false : { opacity: 0, x: -15 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, ease: "easeOut" }}
@@ -535,7 +545,7 @@ const Profile = () => {
                   Proof Metrics & Snapshot
                 </div>
                 <Motion.div 
-                  initial={{ width: 0 }}
+                  initial={isPrerender ? false : { width: 0 }}
                   whileInView={{ width: "100%" }}
                   viewport={{ once: true }}
                   transition={{ delay: 0.3, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -562,7 +572,7 @@ const Profile = () => {
                       </div>
 
                       <Motion.p 
-                        initial={{ opacity: 0, y: 15 }}
+                        initial={isPrerender ? false : { opacity: 0, y: 15 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -591,13 +601,14 @@ const Profile = () => {
 
             <Motion.section
               variants={sectionVariants}
-              initial="hidden"
+              initial={isPrerender ? false : "hidden"}
+              animate={isPrerender ? "visible" : undefined}
               whileInView="visible"
               viewport={{ once: true, margin: "-100px" }}
               className="flex flex-col gap-10"
             >
               <Motion.div 
-                initial={{ opacity: 0, x: -15 }}
+                initial={isPrerender ? false : { opacity: 0, x: -15 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, ease: "easeOut" }}
@@ -618,10 +629,10 @@ const Profile = () => {
                 </div>
 
                 <Link
-                  to="/#projects"
+                  to="/projects"
                   className="group inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                 >
-                  View All 12 Projects
+                  View All {projects.length} Projects
                   <ArrowUpRight size={14} className="profile-accent-icon transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </Link>
               </Motion.div>
@@ -651,7 +662,7 @@ const Profile = () => {
                     </div>
 
                     <Link
-                      to={`/project/${project.id}`}
+                      to={`/projects/${project.slug}`}
                       onClick={() => trackProjectClick(project.id, project.title, project.category)}
                       className="group mt-6 inline-flex w-fit items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] profile-button-enhanced"
                     >

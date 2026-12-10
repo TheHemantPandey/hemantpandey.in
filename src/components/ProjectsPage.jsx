@@ -7,6 +7,7 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import { projects } from '../projectsData';
 import { trackProjectClick } from '../utils/analytics';
+import { personSchema } from '../utils/seoSchemas';
 
 const FILTER_GROUPS = [
   { id: 'all', label: 'All Projects' },
@@ -53,7 +54,7 @@ const ProjectsPage = () => {
           description:
             'Explore full-stack web applications, SaaS platforms, healthcare portals, mobile apps, and production software built by Hemant Pandey.',
           isPartOf: { '@id': 'https://hemantpandey.in/#website' },
-          about: { '@id': 'https://hemantpandey.in/#person' },
+          about: personSchema,
         },
         {
           '@type': 'BreadcrumbList',
