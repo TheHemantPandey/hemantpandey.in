@@ -33,16 +33,16 @@ const ProjectLink = ({ url, children, className, ...props }) => {
 };
 
 const ProjectDetails = () => {
-    const { id } = useParams();
+    const { slug, id } = useParams();
     const navigate = useNavigate();
-    const project = projects.find((p) => p.id === id);
-    const currentIndex = projects.findIndex((p) => p.id === id);
+    const project = projects.find((p) => (slug ? p.slug === slug : p.id === id));
+    const currentIndex = project ? projects.findIndex((p) => p.id === project.id) : -1;
     const prevProject = currentIndex > 0 ? projects[currentIndex - 1] : projects[projects.length - 1];
     const nextProject = currentIndex < projects.length - 1 ? projects[currentIndex + 1] : projects[0];
 
     useEffect(() => {
         window.scrollTo(0, 0);
-    }, []);
+    }, [slug, id]);
 
     if (!project) {
         return (
@@ -64,18 +64,20 @@ const ProjectDetails = () => {
       ? (project.detailDescription.length > 155 ? project.detailDescription.slice(0, 152).trim() + '...' : project.detailDescription)
       : project.description;
 
+    const canonicalUrl = `https://hemantpandey.in/projects/${project.slug}`;
+
     return (
         <div className="bg-[var(--bg-primary)] min-h-screen text-[var(--text-primary)] selection:bg-[var(--text-primary)]/10 cursor-none">
             <Helmet>
                 {/* Clean title — strip emoji for SERP readability */}
                 <title>{`${stripEmoji(project.title)} — Project Details | Hemant Pandey`}</title>
                 <meta name="description" content={pageDescription} />
-                <link rel="canonical" href={`https://hemantpandey.in/project/${project.id}`} />
+                <link rel="canonical" href={canonicalUrl} />
                 <meta name="robots" content="index, follow" />
 
                 {/* Open Graph */}
                 <meta property="og:type" content="website" />
-                <meta property="og:url" content={`https://hemantpandey.in/project/${project.id}`} />
+                <meta property="og:url" content={canonicalUrl} />
                 <meta property="og:site_name" content="Hemant Pandey" />
                 <meta property="og:locale" content="en_IN" />
                 <meta property="og:title" content={`${stripEmoji(project.title)} — Project Details | Hemant Pandey`} />
@@ -97,7 +99,7 @@ const ProjectDetails = () => {
                     "@graph": [
                       {
                         "@type": "BreadcrumbList",
-                        "@id": `https://hemantpandey.in/project/${project.id}#breadcrumb`,
+                        "@id": `${canonicalUrl}#breadcrumb`,
                         "itemListElement": [
                           {
                             "@type": "ListItem",
@@ -109,22 +111,22 @@ const ProjectDetails = () => {
                             "@type": "ListItem",
                             "position": 2,
                             "name": "Projects",
-                            "item": "https://hemantpandey.in/#projects"
+                            "item": "https://hemantpandey.in/projects"
                           },
                           {
                             "@type": "ListItem",
                             "position": 3,
                             "name": stripEmoji(project.title),
-                            "item": `https://hemantpandey.in/project/${project.id}`
+                            "item": canonicalUrl
                           }
                         ]
                       },
                       {
                         "@type": "CreativeWork",
-                        "@id": `https://hemantpandey.in/project/${project.id}#project`,
+                        "@id": `${canonicalUrl}#project`,
                         "name": stripEmoji(project.title),
                         "description": project.detailDescription || project.description,
-                        "url": project.liveUrl || `https://hemantpandey.in/project/${project.id}`,
+                        "url": project.liveUrl || canonicalUrl,
                         "image": `https://hemantpandey.in${project.image}`,
                         "author": {
                           "@type": "Person",
@@ -144,10 +146,10 @@ const ProjectDetails = () => {
 
             <div className="relative z-10 max-w-7xl mx-auto px-6 pb-12 md:pb-24 pt-6 md:pt-18">
                 <Link
-                    to="/"
+                    to="/projects"
                     className="inline-flex items-center gap-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors mb-12 cursor-none group focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2"
                 >
-                    <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" /> Back to Selected Works
+                    <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" /> Back to All Projects
                 </Link>
 
                 <div className="space-y-16">
@@ -240,7 +242,7 @@ const ProjectDetails = () => {
                     <div className="border-t border-[var(--border)] pt-12 mt-16 flex flex-col sm:flex-row items-center justify-between gap-6">
                         {prevProject && (
                             <Link
-                                to={`/project/${prevProject.id}`}
+                                to={`/projects/${prevProject.slug}`}
                                 onClick={() => trackProjectClick(prevProject.id, prevProject.title, prevProject.category)}
                                 className="group inline-flex items-center gap-3 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-none"
                             >
@@ -260,7 +262,7 @@ const ProjectDetails = () => {
                                 About Developer
                             </Link>
                             <Link
-                                to="/#projects"
+                                to="/projects"
                                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[var(--border)] bg-[var(--surface)] text-xs font-mono uppercase tracking-wider text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-all cursor-none"
                             >
                                 All Works
@@ -269,7 +271,7 @@ const ProjectDetails = () => {
 
                         {nextProject && (
                             <Link
-                                to={`/project/${nextProject.id}`}
+                                to={`/projects/${nextProject.slug}`}
                                 onClick={() => trackProjectClick(nextProject.id, nextProject.title, nextProject.category)}
                                 className="group inline-flex items-center gap-3 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-none text-right"
                             >

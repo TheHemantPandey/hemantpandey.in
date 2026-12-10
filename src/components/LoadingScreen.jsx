@@ -21,7 +21,8 @@ const LoadingScreen = ({ progress }) => {
         scale: 0.98,
         transition: { duration: 0.45, ease: 'easeInOut' },
       }}
-      className="fixed inset-0 z-[120] overflow-hidden bg-[#090a0f]"
+      className="fixed inset-0 z-[120] overflow-hidden bg-[#090a0f] pointer-events-none"
+      aria-hidden="true"
     >
       {/* Background Ambient Radial Glows & Fine Tech Grid */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.07),transparent_50%),radial-gradient(circle_at_bottom,rgba(56,189,248,0.05),transparent_40%)] pointer-events-none" />
@@ -47,7 +48,7 @@ const LoadingScreen = ({ progress }) => {
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] bg-indigo-500/[0.08] blur-[120px] rounded-full pointer-events-none -z-10" />
 
           {/* Giant "HEMANT." Heading with Metallic Gradient */}
-          <Motion.h1
+          <Motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
@@ -59,7 +60,7 @@ const LoadingScreen = ({ progress }) => {
             <span className="text-indigo-400 drop-shadow-[0_0_25px_rgba(99,102,241,0.7)]">
               .
             </span>
-          </Motion.h1>
+          </Motion.div>
 
           {/* Dynamic Engineering Telemetry & High-Precision Progress Bar */}
           <div className="mt-10 w-full max-w-2xl sm:mt-14">

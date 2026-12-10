@@ -2,6 +2,7 @@ export const projects = [
     
 {
   id: "00",
+  slug: "slotly",
   title: "Slotly",
   subtitle: "Full-Stack Appointment Booking SaaS",
   period: "October 2026",
@@ -47,6 +48,7 @@ export const projects = [
 },
   {
     id: "01",
+    slug: "mission100-hospital",
     title: "Mission100 Hospital",
     subtitle: "Production Healthcare & Preventive Health Platform",
     period: "April 2026 – Present",
@@ -82,6 +84,7 @@ export const projects = [
 
   {
     id: "02",
+    slug: "delhi-angel-network",
     title: "Delhi Angel Network",
     subtitle: "Angel Investment, Startup & Mentorship Platform",
     period: "2026 – Present",
@@ -116,6 +119,7 @@ export const projects = [
 
   {
     id: "03",
+    slug: "vayu-galaxy",
     title: "Vayu Galaxy",
     subtitle: "Futuristic Aerial Township & Innovation Platform",
     period: "2026 – Present",
@@ -150,6 +154,7 @@ export const projects = [
 
   {
     id: "04",
+    slug: "young-india-foundation",
     title: "Young India Foundation",
     subtitle: "NGO & Social Impact Platform",
     period: "April 2026 – Present",
@@ -181,6 +186,7 @@ export const projects = [
 
   {
     id: "05",
+    slug: "punpun",
     title: "Punpun",
     subtitle: "Full-Service Digital Marketing & Business Growth Platform",
     period: "2026 – Present",
@@ -216,6 +222,7 @@ export const projects = [
 
   {
     id: "06",
+    slug: "mission100-hospital-app",
     title: "Mission100 Hospital App",
     subtitle: "Healthcare Mobile Application",
     period: "2026 – Present",
@@ -245,6 +252,7 @@ export const projects = [
 
   {
     id: "07",
+    slug: "get-me-a-chai",
     title: "Get Me A Chai",
     subtitle: "Crowdfunding & Creator Support Platform",
     period: "December 2025 – January 2026",
@@ -277,6 +285,7 @@ export const projects = [
 
   {
     id: "08",
+    slug: "hemant-pandey-portfolio",
     title: "Hemant Pandey Portfolio",
     subtitle: "Personal Developer Portfolio",
     period: "2026 – Present",
@@ -312,6 +321,7 @@ export const projects = [
 
   {
     id: "09",
+    slug: "mail-hemantpandey",
     title: "Mail.HemantPandey.in",
     subtitle: "Free Custom-Domain Email Platform",
     period: "2026 – Present",
@@ -347,6 +357,7 @@ export const projects = [
 
   {
     id: "10",
+    slug: "passop",
     title: "PassOP",
     subtitle: "Secure Password Manager",
     period: "November 2025 – December 2025",
@@ -377,6 +388,7 @@ export const projects = [
 
   {
     id: "11",
+    slug: "music-play-nest",
     title: "MusicPlayNest",
     subtitle: "Music Streaming & Audio Platform",
     period: "November 2025 – January 2026",
@@ -406,6 +418,7 @@ export const projects = [
 
   {
     id: "12",
+    slug: "todo-by-hemant",
     title: "Todo By Hemant",
     subtitle: "Task & Productivity Management App",
     period: "January 2026",

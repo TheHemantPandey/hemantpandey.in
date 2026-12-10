@@ -1,7 +1,8 @@
 import React, { useEffect, useState, Suspense, lazy } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, useParams, Navigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { projects } from './projectsData';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Education from "./components/Education";
@@ -20,11 +21,34 @@ import { initAnalytics, trackPageView } from './utils/analytics';
 import { Toaster } from 'react-hot-toast';
 
 // Lazy loaded components not needed for the initial above-the-fold render
+const ProjectsPage = lazy(() => import('./components/ProjectsPage'));
 const ProjectDetails = lazy(() => import('./components/ProjectDetails'));
 const Profile = lazy(() => import('./components/Profile'));
 const ServiceUnavailable = lazy(() => import('./components/ServiceUnavailable'));
 const BotWidget = lazy(() => import('./components/BotWidget'));
 const NotFound = lazy(() => import('./components/NotFound'));
+
+const LegacyProjectRedirect = () => {
+  const { id } = useParams();
+  const project = projects.find((p) => p.id === id);
+  if (project) {
+    return <Navigate to={`/projects/${project.slug}`} replace />;
+  }
+  return <Navigate to="/projects" replace />;
+};
+
+const shouldShowInitialLoader = () => {
+  if (typeof window === 'undefined') return false;
+  if (window.location.pathname !== '/') return false;
+  const ua = navigator.userAgent || '';
+  if (
+    navigator.webdriver ||
+    /bot|crawler|spider|crawling|headless|prerender|lighthouse|googlebot|bingbot/i.test(ua)
+  ) {
+    return false;
+  }
+  return true;
+};
 
 const RouteAnalyticsTracker = () => {
   const { pathname, search } = useLocation();
@@ -140,8 +164,7 @@ function Home() {
 }
 
 function App() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [showContent, setShowContent] = useState(false);
+  const [isLoading, setIsLoading] = useState(shouldShowInitialLoader);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -149,6 +172,8 @@ function App() {
   }, []);
 
   useEffect(() => {
+    if (!isLoading) return;
+
     const LOADER_DURATION_MS = 2000;
     let animationFrameId;
     let startTime;
@@ -168,6 +193,7 @@ function App() {
         animationFrameId = window.requestAnimationFrame(animateProgress);
       } else {
         setIsLoading(false);
+        document.body.style.overflow = '';
       }
     };
 
@@ -177,70 +203,62 @@ function App() {
       window.cancelAnimationFrame(animationFrameId);
       document.body.style.overflow = '';
     };
-  }, []);
+  }, [isLoading]);
 
   return (
     <Router>
       <div className="bg-[var(--bg-primary)] min-h-screen text-[var(--text-primary)] selection:bg-[var(--text-primary)]/10 relative max-w-[100rem] mx-auto border-x border-[var(--border)] shadow-[0_0_50px_rgba(0,0,0,0.03)]">
         <CustomCursor />
-        <AnimatePresence
-          mode="wait"
-          onExitComplete={() => {
-            setShowContent(true);
-            document.body.style.overflow = '';
-          }}
-        >
+        <AnimatePresence mode="wait">
           {isLoading && <LoadingScreen progress={progress} />}
         </AnimatePresence>
 
-        {showContent && (
-          <>
-            <ScrollIndicator />
-            <Suspense fallback={null}>
-              <BotWidget />
-            </Suspense>
-            <RouteAnalyticsTracker />
-            <Toaster
-              position="bottom-right"
-              toastOptions={{
-                duration: 4000,
-                style: {
-                  background: 'rgba(15, 23, 42, 0.95)',
-                  color: '#ffffff',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  borderRadius: '16px',
-                  padding: '12px 18px',
-                  boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)',
-                  backdropFilter: 'blur(16px)',
-                  fontSize: '13px',
-                  fontFamily: 'monospace',
-                },
-                success: {
-                  style: {
-                    borderLeft: '4px solid #4ade80',
-                  },
-                  iconTheme: { primary: '#4ade80', secondary: '#05140a' },
-                },
-                error: {
-                  style: {
-                    borderLeft: '4px solid #f87171',
-                  },
-                  iconTheme: { primary: '#f87171', secondary: '#140505' },
-                },
-              }}
-            />
-            
-            <Suspense fallback={<div className="min-h-screen bg-[var(--bg-primary)]" />}>
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/project/:id" element={<ProjectDetails />} />
-                <Route path="/profile" element={<Profile />} />
-                <Route path="/unavailable" element={<ServiceUnavailable />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
-          </>
-        )}
+        <ScrollIndicator />
+        <Suspense fallback={null}>
+          <BotWidget />
+        </Suspense>
+        <RouteAnalyticsTracker />
+        <Toaster
+          position="bottom-right"
+          toastOptions={{
+            duration: 4000,
+            style: {
+              background: 'rgba(15, 23, 42, 0.95)',
+              color: '#ffffff',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
+              borderRadius: '16px',
+              padding: '12px 18px',
+              boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)',
+              backdropFilter: 'blur(16px)',
+              fontSize: '13px',
+              fontFamily: 'monospace',
+            },
+            success: {
+              style: {
+                borderLeft: '4px solid #4ade80',
+              },
+              iconTheme: { primary: '#4ade80', secondary: '#05140a' },
+            },
+            error: {
+              style: {
+                borderLeft: '4px solid #f87171',
+              },
+              iconTheme: { primary: '#f87171', secondary: '#140505' },
+            },
+          }}
+        />
+        
+        <Suspense fallback={<div className="min-h-screen bg-[var(--bg-primary)]" />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/projects/:slug" element={<ProjectDetails />} />
+            <Route path="/project/:id" element={<LegacyProjectRedirect />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/unavailable" element={<ServiceUnavailable />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </div>
     </Router>
   );

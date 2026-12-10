@@ -17,7 +17,7 @@ import {
   CheckCircle2,
   Layers,
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { projects } from '../projectsData';
 import { personalInfo } from '../personalData';
 import { trackProjectClick, trackSocialClick } from '../utils/analytics';
@@ -44,7 +44,6 @@ const getProjectMeta = (id) => {
 
 const Projects = () => {
   const [hoveredIndex, setHoveredIndex] = useState(0);
-  const navigate = useNavigate();
   const projectRefs = useRef([]);
 
   // Intersection Observer for scroll-based image change
@@ -100,12 +99,8 @@ const Projects = () => {
     },
   };
 
-  const handleProjectClick = (id) => {
-    const project = projects.find((p) => p.id === id);
-    if (project) {
-      trackProjectClick(project.id, project.title, project.category);
-    }
-    navigate(`/project/${id}`);
+  const handleProjectClick = (project) => {
+    trackProjectClick(project.id, project.title, project.category);
   };
 
   return (
@@ -216,14 +211,17 @@ const Projects = () => {
                   ref={(el) => (projectRefs.current[index] = el)}
                   variants={listItem}
                   onMouseEnter={() => setHoveredIndex(index)}
-                  onClick={() => handleProjectClick(project.id)}
-                  className={`group rounded-2xl p-6 transition-all duration-300 border backdrop-blur-md cursor-pointer ${
+                  className={`group rounded-2xl transition-all duration-300 border backdrop-blur-md ${
                     isActive
                       ? 'bg-white/[0.04] border-indigo-500/40 shadow-[0_0_24px_rgba(99,102,241,0.12),inset_0_1px_0_0_rgba(255,255,255,0.15)] opacity-100'
                       : 'bg-transparent opacity-60 border-transparent hover:opacity-90 hover:bg-white/[0.02]'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-4">
+                  <Link
+                    to={`/projects/${project.slug}`}
+                    onClick={() => handleProjectClick(project)}
+                    className="flex items-start justify-between gap-4 p-6 cursor-pointer"
+                  >
                     <span className="text-sm font-mono text-indigo-400/80 pt-1 shrink-0">
                       #{project.id}
                     </span>
@@ -277,23 +275,31 @@ const Projects = () => {
                     >
                       <ArrowUpRight className="text-indigo-400 group-hover:text-white transition-colors" size={24} />
                     </div>
-                  </div>
+                  </Link>
                 </motion.div>
               );
             })}
 
-            {/* Bottom GitHub Archive Link */}
-            <motion.a
-              href={personalInfo.github}
-              target="_blank"
-              rel="noreferrer"
-              variants={listItem}
-              onClick={() => trackSocialClick('github', 'projects_section')}
-              className="mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-6 py-3 font-mono text-sm uppercase tracking-[0.08em] text-slate-200 transition-all duration-300 hover:border-indigo-500/50 hover:bg-indigo-500/10 hover:text-white hover:shadow-[0_0_20px_rgba(99,102,241,0.2)] cursor-pointer"
-            >
-              <span>View All Projects On GitHub</span>
-              <ArrowUpRight size={16} />
-            </motion.a>
+            {/* Bottom Archive Links */}
+            <motion.div variants={listItem} className="mt-6 flex flex-wrap items-center gap-3">
+              <Link
+                to="/projects"
+                className="inline-flex w-fit items-center gap-2 rounded-full bg-gradient-to-r from-indigo-500 to-sky-500 hover:from-indigo-400 hover:to-sky-400 px-6 py-3 font-mono text-sm uppercase tracking-[0.08em] text-white transition-all duration-300 shadow-[0_0_20px_rgba(99,102,241,0.25)] cursor-pointer"
+              >
+                <span>View All Projects</span>
+                <ArrowUpRight size={16} />
+              </Link>
+              <a
+                href={personalInfo.github}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => trackSocialClick('github', 'projects_section')}
+                className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-6 py-3 font-mono text-sm uppercase tracking-[0.08em] text-slate-200 transition-all duration-300 hover:border-indigo-500/50 hover:bg-indigo-500/10 hover:text-white hover:shadow-[0_0_20px_rgba(99,102,241,0.2)] cursor-pointer"
+              >
+                <span>GitHub</span>
+                <ArrowUpRight size={16} />
+              </a>
+            </motion.div>
           </motion.div>
 
         </div>

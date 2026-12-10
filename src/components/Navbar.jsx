@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion as Motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowUpRight, Mail } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
@@ -9,6 +10,8 @@ import { trackResumeClick, trackSocialClick } from '../utils/analytics';
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -17,6 +20,19 @@ const Navbar = () => {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (location.pathname === '/' && location.hash) {
+      const targetId = location.hash.slice(1);
+      const timer = setTimeout(() => {
+        const element = document.getElementById(targetId);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 120);
+      return () => clearTimeout(timer);
+    }
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
     if (isOpen) {
@@ -30,18 +46,22 @@ const Navbar = () => {
   }, [isOpen]);
 
   const navLinks = [
-    { name: 'Work', href: 'projects' },
-    { name: 'About', href: 'credentials' },
-    { name: 'Services', href: 'services' },
-    { name: 'Process', href: 'education' },
+    { name: 'Projects', to: '/projects' },
+    { name: 'Profile', to: '/profile' },
+    { name: 'Services', sectionId: 'services' },
+    { name: 'Experience', sectionId: 'education' },
   ];
 
   const scrollToSection = (e, sectionId) => {
     e.preventDefault();
+    if (location.pathname !== '/') {
+      navigate(`/#${sectionId}`);
+      return;
+    }
     const element = document.getElementById(sectionId);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
-      window.history.pushState(null, '', window.location.pathname);
+      window.history.pushState(null, '', `/#${sectionId}`);
     }
   };
 
@@ -59,12 +79,12 @@ const Navbar = () => {
           <div className="relative rounded-full border border-white/[0.08] bg-[#090a0f]/80 backdrop-blur-xl px-4 sm:px-6 py-2.5 shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_1px_0_0_rgba(255,255,255,0.08)] flex items-center justify-between transition-all duration-300">
 
             {/* Logo with Gradient Accent Dot */}
-            <a 
-              href="/" 
-              onClick={(e) => {
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                window.history.pushState(null, '', window.location.pathname);
+            <Link
+              to="/"
+              onClick={() => {
+                if (location.pathname === '/') {
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
               }}
               className="flex items-center gap-2 group cursor-none select-none"
               aria-label="Hemant Pandey Home"
@@ -73,20 +93,34 @@ const Navbar = () => {
                 Hemant Pandey
               </span>
               <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-indigo-500 to-sky-400 group-hover:scale-125 transition-transform" />
-            </a>
+            </Link>
 
             {/* Desktop Navigation Links */}
             <div className="hidden md:flex items-center gap-7">
-              {navLinks.map((item) => (
-                <a
-                  key={item.name}
-                  href={`#${item.href}`}
-                  onClick={(e) => scrollToSection(e, item.href)}
-                  className="text-xs font-medium tracking-wide uppercase text-slate-400 hover:text-white transition-colors duration-200 cursor-none py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
-                >
-                  {item.name}
-                </a>
-              ))}
+              {navLinks.map((item) =>
+                item.to ? (
+                  <Link
+                    key={item.name}
+                    to={item.to}
+                    className={`text-xs font-medium tracking-wide uppercase transition-colors duration-200 cursor-none py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400 ${
+                      location.pathname === item.to
+                        ? 'text-white'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {item.name}
+                  </Link>
+                ) : (
+                  <Link
+                    key={item.name}
+                    to={`/#${item.sectionId}`}
+                    onClick={(e) => scrollToSection(e, item.sectionId)}
+                    className="text-xs font-medium tracking-wide uppercase text-slate-400 hover:text-white transition-colors duration-200 cursor-none py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
+                  >
+                    {item.name}
+                  </Link>
+                )
+              )}
               <a
                 href="/resume.pdf"
                 target="_blank"
@@ -100,14 +134,14 @@ const Navbar = () => {
 
             {/* Right High-Visibility CTA */}
             <div className="hidden md:flex items-center gap-3">
-              <a
-                href="#contact"
+              <Link
+                to="/#contact"
                 onClick={(e) => scrollToSection(e, 'contact')}
                 className="group inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-500 to-sky-500 hover:from-indigo-400 hover:to-sky-400 px-4 py-2 text-xs font-semibold tracking-wide text-white shadow-[0_0_20px_rgba(99,102,241,0.35)] transition-all duration-300 hover:scale-[1.02] cursor-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
               >
                 <span>Let's Talk</span>
                 <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
-              </a>
+              </Link>
             </div>
 
             {/* Mobile Menu Button */}
@@ -135,19 +169,30 @@ const Navbar = () => {
             className="fixed inset-0 z-40 bg-[#090a0f]/95 backdrop-blur-2xl md:hidden pt-28 px-6 flex flex-col justify-between pb-10"
           >
             <div className="flex flex-col gap-6 items-center pt-8">
-              {navLinks.map((item) => (
-                <a
-                  key={item.name}
-                  href={`#${item.href}`}
-                  onClick={(e) => {
-                    scrollToSection(e, item.href);
-                    setIsOpen(false);
-                  }}
-                  className="text-2xl font-display font-semibold text-slate-200 hover:text-white transition-colors cursor-none"
-                >
-                  {item.name}
-                </a>
-              ))}
+              {navLinks.map((item) =>
+                item.to ? (
+                  <Link
+                    key={item.name}
+                    to={item.to}
+                    onClick={() => setIsOpen(false)}
+                    className="text-2xl font-display font-semibold text-slate-200 hover:text-white transition-colors cursor-none"
+                  >
+                    {item.name}
+                  </Link>
+                ) : (
+                  <Link
+                    key={item.name}
+                    to={`/#${item.sectionId}`}
+                    onClick={(e) => {
+                      scrollToSection(e, item.sectionId);
+                      setIsOpen(false);
+                    }}
+                    className="text-2xl font-display font-semibold text-slate-200 hover:text-white transition-colors cursor-none"
+                  >
+                    {item.name}
+                  </Link>
+                )
+              )}
               <a
                 href="/resume.pdf"
                 target="_blank"
@@ -161,8 +206,8 @@ const Navbar = () => {
                 Resume
               </a>
 
-              <a
-                href="#contact"
+              <Link
+                to="/#contact"
                 onClick={(e) => {
                   scrollToSection(e, 'contact');
                   setIsOpen(false);
@@ -171,7 +216,7 @@ const Navbar = () => {
               >
                 <span>Let's Talk</span>
                 <ArrowUpRight size={16} />
-              </a>
+              </Link>
             </div>
 
             {/* Mobile Footer Socials */}

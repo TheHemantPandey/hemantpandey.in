@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { motion as Motion } from 'framer-motion';
 import { ArrowUpRight, Mail } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
@@ -93,6 +94,56 @@ const Footer = () => {
               </span>
               Available for new projects &amp; roles
             </div>
+          </Motion.div>
+
+          {/* Middle / Internal Navigation & Featured Projects for Crawlers */}
+          <Motion.div
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1, duration: 0.5 }}
+            className="grid grid-cols-2 gap-8 sm:gap-12"
+          >
+            <nav aria-label="Footer navigation" className="flex flex-col gap-2.5">
+              <span className="text-[11px] font-mono uppercase tracking-widest text-slate-500 mb-1">
+                Navigation
+              </span>
+              <Link to="/" className="text-sm text-slate-400 hover:text-white transition-colors">
+                Home
+              </Link>
+              <Link to="/projects" className="text-sm text-slate-400 hover:text-white transition-colors">
+                All Projects
+              </Link>
+              <Link to="/profile" className="text-sm text-slate-400 hover:text-white transition-colors">
+                Profile &amp; Education
+              </Link>
+              <a
+                href="/resume.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-slate-400 hover:text-white transition-colors"
+              >
+                Resume (PDF)
+              </a>
+            </nav>
+
+            <nav aria-label="Featured projects" className="flex flex-col gap-2.5">
+              <span className="text-[11px] font-mono uppercase tracking-widest text-slate-500 mb-1">
+                Featured Projects
+              </span>
+              <Link to="/projects/slotly" className="text-sm text-slate-400 hover:text-white transition-colors">
+                Slotly
+              </Link>
+              <Link to="/projects/mission100-hospital" className="text-sm text-slate-400 hover:text-white transition-colors">
+                Mission100 Hospital
+              </Link>
+              <Link to="/projects/vayu-galaxy" className="text-sm text-slate-400 hover:text-white transition-colors">
+                Vayu Galaxy
+              </Link>
+              <Link to="/projects/mail-hemantpandey" className="text-sm text-slate-400 hover:text-white transition-colors">
+                Mail.HemantPandey.in
+              </Link>
+            </nav>
           </Motion.div>
 
           {/* Right Side: Clean minimal list of socials */}
