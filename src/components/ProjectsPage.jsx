@@ -193,7 +193,7 @@ const ProjectsPage = () => {
                     src={project.image}
                     alt={`${project.title} — ${project.subtitle}`}
                     loading={index < 3 ? 'eager' : 'lazy'}
-                    className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+                    className="w-full h-full object-fit object-top group-hover:scale-[1.03] transition-transform duration-500"
                   />
                   <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/10 text-[11px] font-mono text-indigo-300">
                     #{project.id}
